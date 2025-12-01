@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pomodoro Timer</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;font-family:system-ui,sans-serif;background:#020617;color:#e5e7eb;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.card{background:#020617;border-radius:20px;border:1px solid #1f2937;padding:24px;box-shadow:0 18px 40px rgba(15,23,42,.75);text-align:center;width:280px}
+h1{margin-top:0;margin-bottom:4px}
+p{margin-top:0;margin-bottom:20px;font-size:.9rem;opacity:.8}
+.time{font-size:2.6rem;font-weight:600;margin-bottom:16px}
+button{border:none;border-radius:999px;padding:8px 16px;margin:0 4px;font-size:.9rem;cursor:pointer}
+button.primary{background:#22c55e;color:#020617;font-weight:600}
+button.primary:hover{background:#16a34a}
+button.secondary{background:#111827;color:#e5e7eb;border:1px solid #1f2937}
+button.secondary:hover{background:#020617}
+small{display:block;margin-top:10px;opacity:.7}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Pomodoro Timer</h1>
+  <p>25 min focus • 5 min break</p>
+  <div class="time" id="time">25:00</div>
+  <div>
+    <button class="primary" id="start">Start</button>
+    <button class="secondary" id="reset">Reset</button>
+  </div>
+  <small id="label">Mode: Focus</small>
+</div>
+<script>
+let mode='focus'; // 'focus' or 'break'
+let remaining=25*60;
+let timer=null;
+const timeEl=document.getElementById('time');
+const label=document.getElementById('label');
+const startBtn=document.getElementById('start');
+const resetBtn=document.getElementById('reset');
+function format(sec){
+  const m=String(Math.floor(sec/60)).padStart(2,'0');
+  const s=String(sec%60).padStart(2,'0');
+  return m+':'+s;
+}
+function update(){
+  timeEl.textContent=format(remaining);
+  label.textContent='Mode: '+(mode==='focus'?'Focus':'Break');
+}
+function setMode(next){
+  mode=next;
+  remaining=(mode==='focus'?25*60:5*60);
+  update();
+}
+function tick(){
+  if(remaining>0){
+    remaining--;
+    update();
+  }else{
+    clearInterval(timer);
+    timer=null;
+    if(mode==='focus'){
+      alert('Time for a break!');
+      setMode('break');
+    }else{
+      alert('Back to focus!');
+      setMode('focus');
+    }
+  }
+}
+startBtn.addEventListener('click',()=>{
+  if(timer) return;
+  timer=setInterval(tick,1000);
+});
+resetBtn.addEventListener('click',()=>{
+  clearInterval(timer);
+  timer=null;
+  setMode('focus');
+});
+update();
+</script>
+</body>
+</html>
